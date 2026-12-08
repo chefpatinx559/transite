@@ -49,7 +49,7 @@ Route::get('/', function () {
         return \App\Models\Formation::published()
             ->whereNotNull('date_start')
             ->where('date_start', '>=', now())
-            ->where('date_start', '<=', now()->addMonth())
+            ->where('date_start', '<=', now()->addWeeks(5))
             ->orderBy('date_start')
             ->limit(3)
             ->get(['id', 'title', 'slug', 'cover_image', 'excerpt', 'type', 'is_free', 'price', 'date_start', 'duration', 'max_participants', 'participants_count']);
