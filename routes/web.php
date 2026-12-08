@@ -45,12 +45,22 @@ Route::get('/', function () {
             ->get(['id', 'title', 'slug', 'cover_image', 'reading_time', 'published_at', 'category_id']);
     });
 
+    $upcomingFormations = \Illuminate\Support\Facades\Cache::remember('home.upcoming_formations', 300, function () {
+        return \App\Models\Formation::published()
+            ->whereNotNull('date_start')
+            ->where('date_start', '>=', now())
+            ->where('date_start', '<=', now()->addMonth())
+            ->orderBy('date_start')
+            ->limit(3)
+            ->get(['id', 'title', 'slug', 'cover_image', 'excerpt', 'type', 'is_free', 'price', 'date_start', 'duration', 'max_participants', 'participants_count']);
+    });
+
     // TODO: Remplacer par de vrais témoignages clients (photos, noms réels)
     $testimonials = [
         [
             'name'   => 'Kouamé D.',
             'role'   => 'Entrepreneur, Abidjan',
-            'rating' => 5,
+            'rating' => 4,
             'text'   => 'Grâce à NETSPRING, j\'ai pu lancer ma marque de vêtements avec les meilleurs fournisseurs de Chine. Le service est impeccable, je recommande !',
             'avatar' => null,
         ],
@@ -71,8 +81,9 @@ Route::get('/', function () {
     ];
 
     return Inertia::render('Home', [
-        'latestPosts'  => $posts,
-        'testimonials' => $testimonials,
+        'latestPosts'         => $posts,
+        'testimonials'        => $testimonials,
+        'upcomingFormations'  => $upcomingFormations,
     ]);
 })->name('home');
 Route::get('/services', fn () => Inertia::render('Services'))->name('services');

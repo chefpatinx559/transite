@@ -9,6 +9,7 @@ const SocialProof    = defineAsyncComponent(() => import('@/Components/SocialPro
 const BlogPreview    = defineAsyncComponent(() => import('@/Components/BlogPreview.vue'))
 
 const showGlobe = ref(false)
+
 onMounted(() => {
     const start = () => { showGlobe.value = true }
     if ('requestIdleCallback' in window) {
@@ -21,16 +22,19 @@ onMounted(() => {
 useReveal()
 
 const props = defineProps({
-    latestPosts:  { type: Array, default: () => [] },
-    testimonials: { type: Array, default: () => [] },
+    latestPosts:         { type: Array, default: () => [] },
+    testimonials:        { type: Array, default: () => [] },
+    upcomingFormations:  { type: Array, default: () => [] },
 })
+
+const showFormationsModal = ref(props.upcomingFormations.length > 0)
 
 import {
     Globe, Ship, ArrowRight, ChevronRight,
     CheckCircle2, CircleCheck,
     Search, Handshake, ShieldCheck, Package, FileText, Users,
     Target, Shield, Eye, Zap,
-    MapPin,
+    MapPin, Calendar, Clock, Wifi, GraduationCap,
 } from 'lucide-vue-next'
 
 const whatsappDevis = 'https://wa.me/2250712328489?text=Bonjour%20NETSPRING%2C%20je%20souhaite%20demander%20un%20devis%20pour%20mon%20projet%20d%27importation.'
@@ -61,6 +65,29 @@ const advantages = [
     { title: 'Transparence totale',       desc: 'Suivi en temps réel de votre commande, du sourcing à la livraison.',            icon: Eye     },
     { title: 'Rapidité & réactivité',     desc: 'Réponse sous 24h, équipe disponible du lundi au vendredi.',                    icon: Zap     },
 ]
+
+function formatPrice(val) {
+    return Number(val).toLocaleString('fr-FR') + ' FCFA'
+}
+
+function formatDate(d) {
+    if (!d) return null
+    return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+function daysUntil(d) {
+    if (!d) return null
+    const diff = Math.ceil((new Date(d) - new Date()) / (1000 * 60 * 60 * 24))
+    return diff >= 0 ? diff : null
+}
+
+import DEFAULT_COVER from '../../images/default-cover.webp'
+
+function coverUrl(path) {
+    if (!path) return DEFAULT_COVER
+    if (path.startsWith('http')) return path
+    return '/storage/' + path
+}
 
 const importChecklist = [
     'Recherche de produits', 'Recherche de fournisseurs', 'Négociation des prix',
@@ -119,6 +146,137 @@ const organizationSchemaTag = computed(() => {
         <meta name="twitter:description" content="Importation, sourcing, formations et boutique. Plus de 20+ entrepreneurs accompagnés depuis 2022." />
         <meta name="twitter:image" content="https://netspring.business/og-image.png" />
     </Head>
+
+    <!-- ══════════════════════════════════════════════════
+         MODAL FORMATIONS À VENIR (< 1 mois)
+    ══════════════════════════════════════════════════ -->
+    <Teleport to="body">
+        <Transition
+            enter-active-class="transition duration-300 ease-out"
+            enter-from-class="opacity-0"
+            enter-to-class="opacity-100"
+            leave-active-class="transition duration-200 ease-in"
+            leave-from-class="opacity-100"
+            leave-to-class="opacity-0"
+        >
+            <div v-if="showFormationsModal" class="fixed inset-0 z-[9999] flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="modal-formations-heading">
+                <div class="absolute inset-0 bg-[#0D0D0D]/85 backdrop-blur-sm" @click="showFormationsModal = false"></div>
+
+                <div class="relative w-full max-w-5xl mx-4 sm:mx-6 max-h-[90vh] overflow-y-auto bg-white rounded-[24px] shadow-[0_32px_80px_rgba(0,0,0,0.4)]">
+                    <button
+                        @click="showFormationsModal = false"
+                        class="absolute top-5 right-5 z-10 w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-[#0D0D0D] transition-colors duration-150"
+                        aria-label="Fermer et accéder au site"
+                    >
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+
+                    <div class="p-8 sm:p-10">
+                        <header class="text-center mb-10">
+                            <div class="inline-flex items-center gap-2 text-[#F4620A] font-semibold text-xs tracking-[0.18em] uppercase mb-4 bg-orange-50 px-4 py-2 rounded-full">
+                                <GraduationCap class="w-4 h-4" aria-hidden="true" />
+                                Formations à venir
+                            </div>
+                            <h2 id="modal-formations-heading" class="font-heading font-bold text-[#0D0D0D]" style="font-size:clamp(1.5rem,3vw,2.2rem);">
+                                Ne manquez pas nos prochaines formations !
+                            </h2>
+                            <p class="text-gray-500 mt-3 max-w-lg mx-auto leading-relaxed text-sm sm:text-base">
+                                Ces formations démarrent dans moins d'un mois. Inscrivez-vous vite, les places sont limitées.
+                            </p>
+                        </header>
+
+                        <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" role="list">
+                            <li v-for="formation in upcomingFormations" :key="formation.id">
+                                <Link
+                                    :href="`/formations/${formation.slug}`"
+                                    class="group flex flex-col h-full bg-white rounded-[18px] overflow-hidden border border-[#E5E7EB] hover:border-[#F4620A]/30 hover:shadow-[0_12px_40px_rgba(0,0,0,0.1)] transition-all duration-[220ms]"
+                                    :aria-label="`Voir la formation : ${formation.title}`"
+                                >
+                                    <div class="aspect-[16/9] relative overflow-hidden flex-shrink-0">
+                                        <img
+                                            :src="coverUrl(formation.cover_image)"
+                                            :alt="formation.title"
+                                            width="800" height="450"
+                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            loading="eager" decoding="async"
+                                        />
+                                        <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                                        <div class="absolute top-3 right-3">
+                                            <span v-if="daysUntil(formation.date_start) !== null" class="bg-[#F4620A] text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-lg animate-pulse">
+                                                {{ daysUntil(formation.date_start) === 0 ? "Aujourd'hui !" : daysUntil(formation.date_start) === 1 ? 'Demain !' : `Dans ${daysUntil(formation.date_start)} jours` }}
+                                            </span>
+                                        </div>
+                                        <div class="absolute bottom-3 left-3 flex items-center gap-2">
+                                            <span
+                                                class="inline-flex items-center gap-1 text-white text-xs font-semibold px-2.5 py-1 rounded-full"
+                                                :class="formation.type === 'online' ? 'bg-blue-600' : 'bg-purple-600'"
+                                            >
+                                                <Wifi v-if="formation.type === 'online'" class="w-3 h-3" aria-hidden="true" />
+                                                <MapPin v-else class="w-3 h-3" aria-hidden="true" />
+                                                {{ formation.type === 'online' ? 'En ligne' : 'Présentielle' }}
+                                            </span>
+                                            <span v-if="formation.is_free" class="bg-emerald-500 text-white text-xs font-semibold px-2.5 py-1 rounded-full">
+                                                Gratuite
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-5 flex flex-col flex-1">
+                                        <div class="flex items-center gap-3 text-xs text-gray-400 mb-2.5 flex-wrap">
+                                            <span v-if="formation.date_start" class="flex items-center gap-1">
+                                                <Calendar class="w-3.5 h-3.5" aria-hidden="true" />
+                                                {{ formatDate(formation.date_start) }}
+                                            </span>
+                                            <span v-if="formation.duration" class="flex items-center gap-1">
+                                                <Clock class="w-3.5 h-3.5" aria-hidden="true" />
+                                                {{ formation.duration }}
+                                            </span>
+                                            <span v-if="formation.max_participants" class="flex items-center gap-1">
+                                                <Users class="w-3.5 h-3.5" aria-hidden="true" />
+                                                {{ formation.participants_count }}/{{ formation.max_participants }}
+                                            </span>
+                                        </div>
+
+                                        <h3 class="font-heading font-bold text-[#0D0D0D] text-base leading-snug mb-2 flex-1 group-hover:text-[#F4620A] transition-colors duration-[150ms]">
+                                            {{ formation.title }}
+                                        </h3>
+
+                                        <p v-if="formation.excerpt" class="text-gray-500 text-sm leading-[1.6] mb-4 line-clamp-2">
+                                            {{ formation.excerpt }}
+                                        </p>
+
+                                        <div class="flex items-center justify-between mt-auto pt-3 border-t border-[#E5E7EB]">
+                                            <div>
+                                                <p v-if="formation.is_free" class="font-heading font-bold text-emerald-600">Gratuite</p>
+                                                <p v-else class="font-heading font-bold text-[#F4620A]">{{ formatPrice(formation.price) }}</p>
+                                            </div>
+                                            <span class="inline-flex items-center gap-1.5 text-[#F4620A] font-semibold text-sm group-hover:gap-2.5 transition-all duration-[220ms]" aria-hidden="true">
+                                                S'inscrire
+                                                <ArrowRight class="w-4 h-4" />
+                                            </span>
+                                        </div>
+                                    </div>
+                                </Link>
+                            </li>
+                        </ul>
+
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
+                            <Link href="/formations" class="inline-flex items-center gap-2 bg-[#F4620A] hover:bg-[#d45208] text-white font-semibold px-7 py-3.5 rounded-[12px] transition-all duration-[220ms] shadow-[0_4px_16px_rgba(244,98,10,0.3)] hover:-translate-y-0.5 active:translate-y-0">
+                                Voir toutes les formations
+                                <ArrowRight class="w-5 h-5" aria-hidden="true" />
+                            </Link>
+                            <button
+                                @click="showFormationsModal = false"
+                                class="text-gray-500 hover:text-[#0D0D0D] font-medium text-sm transition-colors duration-150"
+                            >
+                                Continuer vers le site
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </Transition>
+    </Teleport>
 
     <AppLayout>
 
