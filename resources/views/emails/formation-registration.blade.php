@@ -96,6 +96,32 @@
                             </tr>
                         </table>
 
+                        @if($formation->type === 'online' && $registration->status === 'confirmed')
+                            @if($formation->platform_link)
+                                <table width="100%" cellpadding="0" cellspacing="0" style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;margin-bottom:28px;">
+                                    <tr>
+                                        <td style="padding:24px;text-align:center;">
+                                            <p style="color:#9A3412;font-size:15px;font-weight:700;margin:0 0 16px 0;">
+                                                Votre lien pour rejoindre la formation
+                                            </p>
+                                            <a href="{{ $formation->platform_link }}"
+                                               style="display:inline-block;background:#F4620A;color:#ffffff;font-size:15px;font-weight:700;padding:14px 28px;border-radius:10px;text-decoration:none;">
+                                                Rejoindre la formation
+                                            </a>
+                                            <p style="color:#6B7280;font-size:12px;line-height:1.6;margin:16px 0 0 0;">
+                                                Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>
+                                                <a href="{{ $formation->platform_link }}" style="color:#C2410C;word-break:break-all;">{{ $formation->platform_link }}</a>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </table>
+                            @else
+                                <p style="color:#92400E;font-size:14px;line-height:1.6;background:#FFFBEB;border-radius:10px;padding:16px;margin:0 0 28px 0;">
+                                    Le lien pour rejoindre la formation en ligne n'est pas encore disponible. Contactez-nous sur WhatsApp pour le recevoir.
+                                </p>
+                            @endif
+                        @endif
+
                         {{-- Récap participant --}}
                         <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E5E7EB;border-radius:12px;margin-bottom:32px;">
                             <tr>

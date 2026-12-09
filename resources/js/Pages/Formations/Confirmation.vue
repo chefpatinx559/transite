@@ -90,10 +90,33 @@ function formatPrice(val) {
                         <MapPin class="w-4 h-4 text-[#F4620A]" aria-hidden="true" />
                         {{ formation.location }}
                     </p>
-                    <p v-if="formation.type === 'online'" class="flex items-center gap-2.5 text-sm text-gray-600">
-                        <Wifi class="w-4 h-4 text-[#F4620A]" aria-hidden="true" />
-                        Formation en ligne — le lien vous sera envoyé par email
-                    </p>
+                    <div v-if="formation.type === 'online'" class="rounded-xl bg-blue-50 p-4">
+                        <p v-if="registration.status === 'confirmed' && formation.platform_link" class="flex flex-col gap-3 text-sm text-gray-700">
+                            <span class="flex items-center gap-2.5 font-semibold">
+                                <Wifi class="w-4 h-4 text-[#F4620A]" aria-hidden="true" />
+                                Votre lien pour rejoindre la formation
+                            </span>
+                            <a
+                                :href="formation.platform_link"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex w-fit items-center justify-center rounded-lg bg-[#F4620A] px-5 py-3 font-bold text-white transition-colors hover:bg-[#d45208]"
+                            >
+                                Rejoindre la formation
+                            </a>
+                            <a :href="formation.platform_link" target="_blank" rel="noopener noreferrer" class="break-all text-xs text-blue-700 underline">
+                                {{ formation.platform_link }}
+                            </a>
+                        </p>
+                        <p v-else-if="registration.status === 'confirmed'" class="flex items-start gap-2.5 text-sm text-amber-800">
+                            <Wifi class="w-4 h-4 shrink-0 text-[#F4620A]" aria-hidden="true" />
+                            Le lien d'accès n'est pas encore disponible. Contactez-nous sur WhatsApp pour le recevoir.
+                        </p>
+                        <p v-else class="flex items-start gap-2.5 text-sm text-gray-600">
+                            <Wifi class="w-4 h-4 shrink-0 text-[#F4620A]" aria-hidden="true" />
+                            Le lien d'accès vous sera communiqué après confirmation de votre inscription.
+                        </p>
+                    </div>
                 </div>
             </div>
 

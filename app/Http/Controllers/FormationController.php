@@ -26,7 +26,8 @@ class FormationController extends Controller
     {
         $formations = Formation::published()
             ->orderBy('date_start')
-            ->get();
+            ->get()
+            ->makeHidden('platform_link');
 
         return Inertia::render('Formations/Index', [
             'formations' => $formations,
@@ -38,6 +39,8 @@ class FormationController extends Controller
         $formation = Formation::published()
             ->where('slug', $slug)
             ->firstOrFail();
+
+        $formation->makeHidden('platform_link');
 
         return Inertia::render('Formations/Show', [
             'formation' => $formation,
@@ -127,6 +130,10 @@ class FormationController extends Controller
             ->where('token', $token)
             ->firstOrFail();
 
+        if ($registration->status !== 'confirmed') {
+            $registration->formation->makeHidden('platform_link');
+        }
+
         return Inertia::render('Formations/Confirmation', [
             'registration' => $registration,
             'formation'    => $registration->formation,
@@ -167,8 +174,14 @@ class FormationController extends Controller
             }
         }
 
+        $registration = $registration->fresh('formation');
+
+        if ($registration->status !== 'confirmed') {
+            $registration->formation->makeHidden('platform_link');
+        }
+
         return Inertia::render('Formations/Confirmation', [
-            'registration' => $registration->fresh('formation'),
+            'registration' => $registration,
             'formation'    => $registration->formation,
         ]);
     }

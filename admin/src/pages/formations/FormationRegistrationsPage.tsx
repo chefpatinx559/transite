@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { type ColumnDef } from '@tanstack/react-table'
-import { ArrowLeft, Users } from 'lucide-react'
+import { ArrowLeft, Mail, Users } from 'lucide-react'
 import { formationsApi } from '@/api/endpoints'
 import { cn, formatDate } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -85,6 +85,12 @@ export default function FormationRegistrationsPage() {
     onError: () => error('Impossible de modifier le statut.'),
   })
 
+  const emailMutation = useMutation({
+    mutationFn: (regId: number) => formationsApi.sendRegistrationEmail(Number(id), regId),
+    onSuccess: () => success('Les informations de la formation ont été envoyées par email.'),
+    onError: () => error('Impossible d’envoyer les informations de la formation.'),
+  })
+
   const columns: ColumnDef<Registration>[] = [
     {
       id: 'participant',
@@ -150,6 +156,32 @@ export default function FormationRegistrationsPage() {
       header: 'Inscription',
       size: 130,
       cell: ({ row }) => <span className="text-xs text-gray-500">{formatDate(row.original.registered_at)}</span>,
+    },
+    {
+      id: 'email',
+      header: 'Informations',
+      cell: ({ row }) => {
+        const isConfirmed = row.original.status === 'confirmed'
+        const isSending = emailMutation.isPending && emailMutation.variables === row.original.id
+
+        return (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!isConfirmed || emailMutation.isPending}
+            loading={isSending}
+            title={isConfirmed ? 'Envoyer les informations de la formation par email' : 'Disponible après confirmation de l’inscription'}
+            onClick={event => {
+              event.stopPropagation()
+              emailMutation.mutate(row.original.id)
+            }}
+          >
+            <Mail size={14} />
+            Envoyer les infos
+          </Button>
+        )
+      },
     },
   ]
 

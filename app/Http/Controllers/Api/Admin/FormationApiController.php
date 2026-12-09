@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\FormationRegistrationConfirmation;
 use App\Models\Formation;
 use App\Models\FormationRegistration;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -152,9 +155,41 @@ class FormationApiController extends Controller
             'status' => 'required|in:pending,confirmed,cancelled',
         ]);
 
+        abort_unless($registration->formation_id === $formation->id, 404);
+
         $registration->update(['status' => $request->status]);
 
         return response()->json($registration);
+    }
+
+    public function sendRegistrationEmail(Formation $formation, FormationRegistration $registration): JsonResponse
+    {
+        abort_unless($registration->formation_id === $formation->id, 404);
+
+        if ($registration->status !== 'confirmed') {
+            return response()->json([
+                'message' => 'Les informations ne peuvent être envoyées qu’à un participant confirmé.',
+            ], 422);
+        }
+
+        try {
+            Mail::to($registration->email)
+                ->send(new FormationRegistrationConfirmation($registration, $formation));
+        } catch (\Exception $exception) {
+            Log::error('Admin formation registration email failed', [
+                'formation_id' => $formation->id,
+                'registration_id' => $registration->id,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return response()->json([
+                'message' => 'Impossible d’envoyer les informations de la formation. Réessayez.',
+            ], 500);
+        }
+
+        return response()->json([
+            'message' => 'Les informations de la formation ont été envoyées par email.',
+        ]);
     }
 
     private function uniqueSlug(string $slug, ?int $excludeId = null): string

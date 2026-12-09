@@ -72,6 +72,8 @@ export const formationsApi = {
   registrations:        (id: number, params?: Record<string, unknown>) => api.get(`/admin/formations/${id}/inscriptions`, { params }),
   updateRegistration:   (formationId: number, regId: number, status: string) =>
     api.patch(`/admin/formations/${formationId}/inscriptions/${regId}`, { status }),
+  sendRegistrationEmail: (formationId: number, regId: number) =>
+    api.post(`/admin/formations/${formationId}/inscriptions/${regId}/email`),
 }
 
 // ── Profile ───────────────────────────────────────

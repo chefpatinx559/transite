@@ -70,6 +70,7 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::patch('/formations/{formation}/toggle',      [\App\Http\Controllers\Api\Admin\FormationApiController::class, 'toggle']);
     Route::get('/formations/{formation}/inscriptions',  [\App\Http\Controllers\Api\Admin\FormationApiController::class, 'registrations']);
     Route::patch('/formations/{formation}/inscriptions/{registration}', [\App\Http\Controllers\Api\Admin\FormationApiController::class, 'updateRegistration']);
+    Route::post('/formations/{formation}/inscriptions/{registration}/email', [\App\Http\Controllers\Api\Admin\FormationApiController::class, 'sendRegistrationEmail']);
 
     // Catégories (pour les formulaires — filtrées par type)
     Route::get('/categories', function () {
