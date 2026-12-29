@@ -14,4 +14,19 @@ return [
 
         'throw_on_error' => (bool) env('INERTIA_SSR_THROW_ON_ERROR', false),
     ],
+
+    'pages' => [
+        'ensure_pages_exist' => false,
+        'paths' => [
+            resource_path('js/Pages'),
+        ],
+        'extensions' => [
+            'js',
+            'jsx',
+            'svelte',
+            'ts',
+            'tsx',
+            'vue',
+        ],
+    ],
 ];

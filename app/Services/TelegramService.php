@@ -13,8 +13,8 @@ class TelegramService
 
     public function __construct()
     {
-        $this->token   = config('services.telegram.token', '');
-        $this->chatId  = config('services.telegram.chat_id', '');
+        $this->token   = (string) (config('services.telegram.token') ?? '');
+        $this->chatId  = (string) (config('services.telegram.chat_id') ?? '');
         $this->baseUrl = "https://api.telegram.org/bot{$this->token}";
     }
 
