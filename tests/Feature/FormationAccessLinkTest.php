@@ -73,7 +73,7 @@ class FormationAccessLinkTest extends TestCase
             'name' => 'Awa Traoré',
             'email' => 'awa@example.test',
             'phone' => '0700000000',
-        ]);
+        ])->assertRedirect('https://pay.example.test/checkout');
 
         $registration = FormationRegistration::query()->firstOrFail();
 
